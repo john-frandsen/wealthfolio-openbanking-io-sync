@@ -74,6 +74,10 @@ describe("buildAccountCreatePayload", () => {
     expect(p.currency).toBe("GBP");
     expect(p.group).toContain("open-banking.io");
   });
+  it("sets isDefault: false so Wealthfolio doesn't 400 on the create-account payload", () => {
+    const p = buildAccountCreatePayload(account({ id: "a", currency: "DKK" }));
+    expect(p.isDefault).toBe(false);
+  });
 });
 
 describe("toActivityImport", () => {
@@ -92,5 +96,13 @@ describe("toActivityImport", () => {
     expect(a.activityType).toBe("WITHDRAWAL");
     expect(a.date).toBe("2026-07-10");
     expect(a.comment).toContain("Rent");
+  });
+  it("stamps a $CASH-<CCY> symbol so Wealthfolio doesn't 400 on the activity import", () => {
+    const a = toActivityImport("wf-1", "EUR", tx({ id: "t3", currency: "DKK" }));
+    expect(a.symbol).toBe("$CASH-DKK");
+  });
+  it("falls back to the account currency when the transaction has no explicit currency", () => {
+    const a = toActivityImport("wf-1", "EUR", tx({ id: "t4", currency: "" }));
+    expect(a.symbol).toBe("$CASH-EUR");
   });
 });
