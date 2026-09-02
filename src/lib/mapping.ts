@@ -42,6 +42,7 @@ export function buildAccountCreatePayload(account: Account): {
   currency: string;
   group: string;
   isActive: boolean;
+  isDefault: boolean;
 } {
   return {
     name: accountLabel(account),
@@ -49,6 +50,7 @@ export function buildAccountCreatePayload(account: Account): {
     currency: account.currency,
     group: "Bank (open-banking.io)",
     isActive: true,
+    isDefault: false,
   };
 }
 
@@ -74,6 +76,7 @@ export function toActivityImport(
     date: tx.bookingDate ?? tx.valueDate ?? undefined,
     amount: tx.amount,
     currency: tx.currency || currency,
+    symbol: `$CASH-${tx.currency || currency}`,
     comment: commentParts.join(" — "),
     isDraft: false,
     isValid: true,
